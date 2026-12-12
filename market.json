@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-12T11:29:58+00:00",
+ "generated_at": "2026-12-12T14:50:41+00:00",
  "as_of": "2026-12-11",
  "notes": {
   "returns": "ret_* are % price changes over 1d/1w(5d)/1m(21d)/3m(63d)/6m(126d).",
@@ -1206,19 +1206,19 @@
    "name": "20Y+ Treasuries ETF"
   },
   "BTC-USD": {
-   "close": 47716.22,
+   "close": 48060.36,
    "date": "2026-12-12",
-   "ret_1d": 1.67,
-   "ret_1w": 0.66,
-   "ret_1m": -20.6,
-   "ret_3m": -42.45,
-   "ret_6m": -26.48,
-   "vs_sma50": -26.59,
-   "vs_sma200": -31.67,
-   "from_52w_high": -44.9,
-   "from_52w_low": 10.92,
-   "range_10d": 20.42,
-   "range_10d_avg_3m": 12.14,
+   "ret_1d": 2.41,
+   "ret_1w": 1.39,
+   "ret_1m": -20.02,
+   "ret_3m": -42.03,
+   "ret_6m": -25.95,
+   "vs_sma50": -26.06,
+   "vs_sma200": -31.18,
+   "from_52w_high": -44.5,
+   "from_52w_low": 11.72,
+   "range_10d": 20.27,
+   "range_10d_avg_3m": 12.13,
    "tight": false,
    "name": "Bitcoin"
   }
