@@ -79,6 +79,30 @@ def last_completed_session(now=None):
     return d
 
 
+def published_as_of():
+    """Session date of the market.json already in the repo, or None."""
+    try:
+        with open("market.json") as f:
+            return date.fromisoformat(json.load(f)["as_of"])
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def stale_is_ok(expected, published):
+    """True while the published file is at most one session behind.
+
+    Yahoo sometimes posts a session's closes hours late. One late day is normal and the
+    next run picks it up, so it shouldn't fail the run (and email); two in a row should.
+    """
+    previous = last_completed_session(datetime(expected.year, expected.month, expected.day, 12, tzinfo=timezone.utc))
+    return published is not None and published >= previous
+
+
+def completed(s, expected):
+    """Drop bars after `expected`: a late cron runs mid-session and Yahoo includes a live bar."""
+    return s[s.index.date <= expected]
+
+
 def download(tickers):
     for attempt in range(3):
         try:
@@ -114,6 +138,7 @@ def refetch(t):
 def fresh_closes(df, tickers, expected):
     """Per-ticker closes; tickers behind `expected` are re-fetched one at a time."""
     closes = {t: series(df, t) for t in tickers}
+    closes = {t: completed(s, expected) if s is not None else None for t, s in closes.items()}
     behind = lambda t: closes[t] is None or closes[t].empty or closes[t].index[-1].date() < expected
     for attempt in range(3):
         stale = [t for t in tickers if behind(t)]
@@ -124,6 +149,8 @@ def fresh_closes(df, tickers, expected):
             time.sleep(30)
         for t in stale:
             s = refetch(t)
+            if s is not None:
+                s = completed(s, expected)
             if s is not None and not s.empty and (closes[t] is None or closes[t].empty
                                                   or s.index[-1] >= closes[t].index[-1]):
                 closes[t] = s
@@ -229,7 +256,11 @@ def main():
     if bench is None:
         raise SystemExit("Benchmark SPY missing")
     if bench.index[-1].date() < expected:
-        raise SystemExit(f"Stale data: SPY last date {bench.index[-1].date()} < last session {expected}; not writing")
+        msg = f"Stale data: SPY last date {bench.index[-1].date()} < last session {expected}; not writing"
+        if stale_is_ok(expected, published_as_of()):
+            print(f"::warning::{msg}. Yahoo is late; the next run will retry.")
+            return
+        raise SystemExit(msg)
 
     def block(names, with_rs=True):
         out = {}
